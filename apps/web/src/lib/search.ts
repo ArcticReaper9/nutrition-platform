@@ -1,6 +1,7 @@
 import { MeiliSearch } from "meilisearch";
 import type { FoodSearchResult } from "@nutrition/shared";
 import { searchFoodsDb } from "./foods";
+import { isDemoMode, demoSearch } from "./demo-data";
 
 const MEILI_HOST = process.env.MEILISEARCH_HOST ?? "http://localhost:7700";
 const MEILI_KEY = process.env.MEILISEARCH_API_KEY ?? "";
@@ -26,9 +27,15 @@ export interface SearchParams {
 export async function searchFoods(params: SearchParams): Promise<{
   hits: FoodSearchResult[];
   total: number;
-  source: "meilisearch" | "postgres";
+  source: "meilisearch" | "postgres" | "demo";
 }> {
   const limit = params.limit ?? 25;
+  if (isDemoMode()) {
+    let hits = demoSearch(params.q);
+    if (params.hasCompounds) hits = hits.filter((h) => h.hasCompounds);
+    if (params.hasAminoAcids) hits = hits.filter((h) => h.hasAminoAcids);
+    return { hits: hits.slice(0, limit), total: hits.length, source: "demo" };
+  }
   try {
     const index = getClient().index("foods");
     const filter: string[] = [];

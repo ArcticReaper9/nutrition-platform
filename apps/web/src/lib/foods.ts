@@ -13,8 +13,23 @@ import {
 } from "@nutrition/db";
 import type { FoodDetail, FoodSearchResult, NutrientRow } from "@nutrition/shared";
 import { percentDv } from "./utils";
+import {
+  isDemoMode,
+  demoFoodBySlug,
+  demoFoodsByIds,
+  demoSearch,
+} from "./demo-data";
 
 export async function getFoodBySlug(slug: string): Promise<FoodDetail | null> {
+  if (isDemoMode()) return demoFoodBySlug(slug);
+  try {
+    return await getFoodBySlugDb(slug);
+  } catch {
+    return demoFoodBySlug(slug);
+  }
+}
+
+async function getFoodBySlugDb(slug: string): Promise<FoodDetail | null> {
   const [food] = await db.select().from(foods).where(eq(foods.slug, slug)).limit(1);
   if (!food) return null;
 
@@ -113,6 +128,15 @@ export async function getFoodBySlug(slug: string): Promise<FoodDetail | null> {
 }
 
 export async function getFoodsByIds(ids: string[]): Promise<FoodDetail[]> {
+  if (isDemoMode()) return demoFoodsByIds(ids);
+  try {
+    return await getFoodsByIdsDb(ids);
+  } catch {
+    return demoFoodsByIds(ids);
+  }
+}
+
+async function getFoodsByIdsDb(ids: string[]): Promise<FoodDetail[]> {
   const results: FoodDetail[] = [];
   for (const id of ids) {
     const [food] = await db.select().from(foods).where(eq(foods.id, id)).limit(1);
@@ -125,6 +149,28 @@ export async function getFoodsByIds(ids: string[]): Promise<FoodDetail[]> {
 }
 
 export async function searchFoodsDb(params: {
+  q?: string;
+  category?: string;
+  dataType?: string;
+  minPotassium?: number;
+  limit?: number;
+}): Promise<FoodSearchResult[]> {
+  if (isDemoMode()) {
+    let hits = demoSearch(params.q);
+    if (params.category)
+      hits = hits.filter((h) => h.foodCategory === params.category);
+    if (params.dataType)
+      hits = hits.filter((h) => h.fdcDataType === params.dataType);
+    return hits.slice(0, params.limit ?? 50);
+  }
+  try {
+    return await searchFoodsDbQuery(params);
+  } catch {
+    return demoSearch(params.q).slice(0, params.limit ?? 50);
+  }
+}
+
+async function searchFoodsDbQuery(params: {
   q?: string;
   category?: string;
   dataType?: string;
