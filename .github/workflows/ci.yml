@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  lint-and-build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: nutrition
+          POSTGRES_PASSWORD: nutrition
+          POSTGRES_DB: nutrition
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "pnpm"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pnpm install
+        working-directory: ${{ github.workspace }}
+
+      - name: Typecheck shared
+        run: pnpm --filter @nutrition/shared lint
+
+      - name: Push DB schema
+        env:
+          DATABASE_URL: postgresql://nutrition:nutrition@localhost:5432/nutrition
+        run: pnpm db:push
+
+      - name: Seed database
+        env:
+          DATABASE_URL: postgresql://nutrition:nutrition@localhost:5432/nutrition
+        run: pnpm db:seed
+
+      - name: Build web
+        run: pnpm --filter @nutrition/web build
+        env:
+          DATABASE_URL: postgresql://nutrition:nutrition@localhost:5432/nutrition
+
+      - name: Python worker syntax check
+        run: python -m py_compile apps/worker/src/fdc_ingest.py apps/worker/src/foodb_ingest.py apps/worker/src/meilisearch_index.py

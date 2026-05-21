@@ -1,0 +1,28 @@
+{
+  "name": "nutrition-platform",
+  "private": true,
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "db:generate": "pnpm --filter @nutrition/db generate",
+    "db:migrate": "pnpm --filter @nutrition/db migrate",
+    "db:push": "pnpm --filter @nutrition/db push",
+    "db:seed": "pnpm --filter @nutrition/db seed",
+    "worker:fdc": "cd apps/worker && python -m src.fdc_ingest",
+    "worker:foodb": "cd apps/worker && python -m src.foodb_ingest",
+    "worker:index": "cd apps/worker && python -m src.meilisearch_index"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

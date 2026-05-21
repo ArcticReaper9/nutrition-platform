@@ -1,0 +1,32 @@
+{
+  "SRLegacyFoods": [
+    {
+      "fdcId": 173944,
+      "description": "Bananas, raw",
+      "dataType": "sr_legacy_food",
+      "foodCategory": { "description": "Fruits and Fruit Juices" },
+      "foodNutrients": [
+        { "nutrient": { "id": 1008 }, "amount": 89 },
+        { "nutrient": { "id": 1003 }, "amount": 1.09 },
+        { "nutrient": { "id": 1004 }, "amount": 0.33 },
+        { "nutrient": { "id": 1005 }, "amount": 22.84 },
+        { "nutrient": { "id": 1079 }, "amount": 2.6 },
+        { "nutrient": { "id": 1092 }, "amount": 358 }
+      ]
+    },
+    {
+      "fdcId": 168462,
+      "description": "Spinach, raw",
+      "dataType": "sr_legacy_food",
+      "foodCategory": { "description": "Vegetables and Vegetable Products" },
+      "foodNutrients": [
+        { "nutrient": { "id": 1008 }, "amount": 23 },
+        { "nutrient": { "id": 1003 }, "amount": 2.86 },
+        { "nutrient": { "id": 1004 }, "amount": 0.39 },
+        { "nutrient": { "id": 1005 }, "amount": 3.63 },
+        { "nutrient": { "id": 1092 }, "amount": 558 },
+        { "nutrient": { "id": 1162 }, "amount": 28.1 }
+      ]
+    }
+  ]
+}

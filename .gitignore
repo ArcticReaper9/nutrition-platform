@@ -1,0 +1,15 @@
+node_modules
+.next
+dist
+.turbo
+.env
+.env.local
+*.pyc
+__pycache__
+.venv
+venv
+data/fdc/*.json
+data/fdc/*.zip
+.DS_Store
+*.log
+drizzle/*.sql
